@@ -82,6 +82,14 @@ details.tot summary{cursor:pointer;color:var(--mute);font-size:13px}
 <h1>Laundry Keeper</h1>
 <div class="sub">Log dirty clothes, handwash or put for laundry, and track returns.</div>
 
+<div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px">
+  <span style="font-size:13px">Laundry turnaround days (sustain buffer):</span>
+  <div style="display:flex;align-items:center;gap:6px">
+    <input type="number" id="sustainDays" min="1" max="30" value="5" style="width:54px;text-align:center;font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:6px;padding:4px">
+    <span style="font-size:13px;color:var(--mute)">days</span>
+  </div>
+</div>
+
 <div class="stats">
   <button class="stat" data-s="out"><b id="sOut">0</b><span>In laundry now</span></button>
   <button class="stat" data-s="ward"><b id="sWard">0</b><span>Left in wardrobe</span></button>
@@ -100,7 +108,6 @@ details.tot summary{cursor:pointer;color:var(--mute);font-size:13px}
   </div>
 </div>
 
-<!-- In Laundry Pending Status -->
 <div class="card">
   <h2>In Laundry (Pending Return)</h2>
   <div id="pend"></div>
@@ -114,7 +121,6 @@ details.tot summary{cursor:pointer;color:var(--mute);font-size:13px}
 <details class="tot"><summary>Daily Usage Rate</summary><div id="cfgBody"></div></details>
 </main>
 
-<!-- Action / Confirmation Modal -->
 <div id="modalBox" class="modal-overlay" style="display:none">
   <div class="modal">
     <h3 id="modalTitle">Edit Laundry</h3>
@@ -154,7 +160,7 @@ let S={
   dirty:{},
   dirtyAt:0,
   handwash:{},
-  cfg:{lastPutTime:null,rate:{}}
+  cfg:{lastPutTime:null,rate:{},sustainDays:5}
 };
 let open="",asking=false,pendingModalAction=null;
 
@@ -164,26 +170,25 @@ const dayF=t=>new Date(t).toLocaleDateString([], {day:"numeric",month:"short",ye
 
 function load(){
   try{
-    const r=localStorage.getItem("laundry-v8") || localStorage.getItem("laundry-v7") || localStorage.getItem("laundry-v6");
+    const r=localStorage.getItem("laundry-v9") || localStorage.getItem("laundry-v8") || localStorage.getItem("laundry-v7") || localStorage.getItem("laundry-v6");
     if(r)S=Object.assign(S,JSON.parse(r));
   }catch(e){}
   S.records=S.records||[];
   S.totals=S.totals||{};
   S.dirty=S.dirty||{};
   S.handwash=S.handwash||{};
-  S.cfg=Object.assign({lastPutTime:null,rate:{}},S.cfg||{});
+  S.cfg=Object.assign({lastPutTime:null,rate:{},sustainDays:5},S.cfg||{});
+  if($("sustainDays")) $("sustainDays").value = S.cfg.sustainDays || 5;
 }
 
 function save(){
-  try{localStorage.setItem("laundry-v8",JSON.stringify(S))}catch(e){}
+  try{localStorage.setItem("laundry-v9",JSON.stringify(S))}catch(e){}
 }
 
 function getDailyRate(i){return S.cfg.rate[i]!=null?S.cfg.rate[i]:(DAILY_RATE[i]||0.5)}
 function isHandwash(i){return !!S.handwash[i]}
 function getElapsedDays(){
-  if(!S.cfg.lastPutTime)return 4;
-  const days=Math.round((Date.now()-S.cfg.lastPutTime)/(1000*60*60*24));
-  return Math.max(1,days);
+  return S.cfg.sustainDays || 5;
 }
 
 function buildHandwashPref(){
@@ -205,7 +210,7 @@ function buildTotals(){
     `<h2>${g}</h2>`+items.map(i=>`
       <div class="trow">
         <span>${i}</span>
-        <input type="number" min="0" value="${S.totals[i]||0}" data-t="${i}">
+        <input type="number" min="0" value="${S.totals[i]\vert{}\vert{}0}" data-t="${i}">
       </div>`
     ).join("")
   ).join("");
@@ -242,7 +247,6 @@ function planGroup(grpKey){
   const o=outMap();
   const cycleDays=getElapsedDays();
 
-  // 1 Jean = 5 Pants Rule: calculate available pants and jeans
   const pantClean=Math.max(0,(S.totals["pant"]||0)-(o["pant"]||0)-(S.dirty["pant"]||0));
   const jeansClean=Math.max(0,(S.totals["jeans"]||0)-(o["jeans"]||0)-(S.dirty["jeans"]||0));
 
@@ -253,15 +257,12 @@ function planGroup(grpKey){
       return {i,own,L,D,C,N:0,short:0,keep:0,put:D,handwash};
     }
 
-    const N=Math.ceil(getDailyRate(i)*cycleDays);
+    const N=Math.round(getDailyRate(i)*cycleDays);
     let short=Math.max(0,N-C);
 
-    // Rule: 1 Jean = 5 Pants
-    // If we have at least 5 pants clean, we don't need to keep/hold back our 1 jeans from laundry
     if(i==="jeans" && pantClean>=5){
       short=0;
     }
-    // Conversely, if jeans are clean, 1 clean jean counts toward buffer of 5 pants
     if(i==="pant" && jeansClean>=1){
       short=Math.max(0, short - (jeansClean * 5));
     }
@@ -314,7 +315,7 @@ function openEditModal(recordId){
       S.records=S.records.filter(x=>x.id!=recordId);
     } else if(newVal!==r.n){
       r.n=newVal;
-      r.edited=true; // Whatsapp style flag
+      r.edited=true;
       r.editedAt=Date.now();
     }
     save();
@@ -336,11 +337,11 @@ function render(){
   document.querySelectorAll(".stat").forEach(b=>b.classList.toggle("on",b.dataset.s==open));
   const B=$("brk");B.hidden=!open;
   if(open){
-    const f={out,ward,all:own}[open],t={out:"In laundry now",ward:"Left in wardrobe",all:"Total items owned"}[open];
-    B.innerHTML=`<h2>${t}</h2>`+Object.entries(GROUPS).map(([g,items])=>`<div class="mute" style="margin-top:6px;text-transform:uppercase;font-size:11px">${g} · ${items.reduce((a,i)=>a+f(i),0)}</div>`+items.map(i=>`<div class="r"><span>${i}</span><b>${f(i)}</b></div>`).join("")).join("");
+    const f={out,ward,all:own}[open],t={out:"In laundry now",ward:"Left in wardrobe",all:"Total owned"}[open];
+    B.innerHTML=`<h2>${t}</h2>`+Object.entries(GROUPS).map(([g,items])=>`<div class="mute" style="margin-top:6px;text-transform:uppercase;font-size:11px">${g} ·${items.reduce((a,i)=>a+f(i),0)}</div>`+items.map(i=>`<div class="r"><span>${i}</span><b>${f(i)}</b></div>`).join("")).join("");
   }
 
-  // 1. DIRTY DRESS
+  // DIRTY DRESS
   $("dirtyDressCard").innerHTML=`<h2>Dirty Dress</h2><button class="solo" id="soloShirt">+ 1 Shirt</button>`+
     (asking?`<div class="ask"><span>Shirt added. Add a pant too?</span><button data-a="y">Yes</button><button data-a="n">No</button></div>`:"")+
     `<div class="dg">${GROUPS.dress.map(i=>`<div>
@@ -352,7 +353,7 @@ function render(){
       </span>
     </div>`).join("")}</div>`;
 
-  // 2. PUT DRESS
+  // PUT DRESS
   const pDress=planGroup("dress");
   const dLaundryRows=pDress.filter(p=>!p.handwash && (p.D>0||(p.own>0&&p.short>0)));
   const dHandwashRows=pDress.filter(p=>p.handwash && p.D>0);
@@ -367,11 +368,11 @@ function render(){
       `<button class="go hw-btn" id="logHandwashDress">Handwash all ${totHandwashDress} dress</button><div style="height:10px"></div>`;
   }
   dressPutHtml+=`<div class="mute" style="font-size:11px;margin-bottom:4px">LAUNDRY SERVICE</div>`+
-    (dLaundryRows.length?dLaundryRows.map(p=>`<div class="pl"><div><b style="text-transform:capitalize">${p.i}</b><br><small>${p.own} owned · ${p.D} dirty ${p.i==='jeans'?'· (1 jean=5 pants rule)':''}</small></div><div class="pv"><b>${p.put}</b><small> put</small>${p.keep?`<br><small class="w">keep ${p.keep}</small>`:""}</div></div>`).join("")+(totPutDress?`<button class="go" id="logPutDress">Put ${totPutDress} dress for laundry</button>`:""):`<div class="empty">No dirty dress for laundry</div>`)+
+    (dLaundryRows.length?dLaundryRows.map(p=>`<div class="pl"><div><b style="text-transform:capitalize">${p.i}</b><br><small>${p.own} owned · ${p.D} dirty${p.i==='jeans'?'· (1 jean=5 pants rule)':''}</small></div><div class="pv"><b>${p.put}</b><small> put</small>${p.keep?`<br><small class="w">keep ${p.keep}</small>`:""}</div></div>`).join("")+(totPutDress?`<button class="go" id="logPutDress">Put ${totPutDress} dress for laundry</button>`:""):`<div class="empty">No dirty dress for laundry</div>`)+
     (outDressCount?`<div class="rcv-block"><div><b>${outDressCount} dress in laundry</b></div><button class="rcv" data-rcv-type="dress">Received All</button></div>`:"");
   $("putDressCard").innerHTML=dressPutHtml;
 
-  // 3. DIRTY INNERS
+  // DIRTY INNERS
   $("dirtyInnersCard").innerHTML=`<h2>Dirty Inners</h2><button class="solo" id="soloInner">+ 1 Inner Set (Baniyan + Underwear)</button>`+
     `<div class="dg">${GROUPS.inners.map(i=>`<div>
       <span class="item-meta"><span>${i}</span>${isHandwash(i)?`<span class="badge-hw">HW</span>`:""}</span>
@@ -382,7 +383,7 @@ function render(){
       </span>
     </div>`).join("")}</div>`;
 
-  // 4. PUT INNERS
+  // PUT INNERS
   const pInners=planGroup("inners");
   const iLaundryRows=pInners.filter(p=>!p.handwash && p.D>0);
   const iHandwashRows=pInners.filter(p=>p.handwash && p.D>0);
@@ -417,136 +418,4 @@ function render(){
             ${r.edited?`<span class="edited-tag">~edited~</span>`:""}
             <button class="btn-sm" data-edit-id="${r.id}">Edit</button>
           </span>
-        </div>`).join("")}
-    </div>`).join(""):`<div class="empty">Nothing pending in laundry</div>`;
-
-  // HISTORY
-  const L=S.records.slice().reverse();
-  $("hist").innerHTML=L.length?group(L).map(g=>{
-    if(g.method==="handwash"){
-      return `<div class="grp"><div class="gh"><b>Handwashed myself · ${dayF(g.day)}</b><span class="st h">Handwashed</span></div>${g.recs.map(r=>`<div class="ln"><span>${r.n} × ${r.item}</span><small>washed ${tm(r.putAt)}</small></div>`).join("")}</div>`;
-    }
-    const d=g.recs.filter(r=>r.recvAt).length,st=d==g.recs.length?["d","All received"]:d?["p","Partly received"]:["p","In laundry"];
-    return `<div class="grp"><div class="gh"><b>${g.type=="inners"?"Inners":"Dress"} · Laundry ${dayF(g.day)}</b><span class="st ${st[0]}">${st[1]}</span></div>${g.recs.map(r=>`<div class="ln"><span>${r.n} × ${r.item}</span><small>put ${tm(r.putAt)}${r.recvAt?" · rcv "+fmt(r.recvAt):""}${r.edited?` <span class="edited-tag">~edited~</span>`:""}</small></div>`).join("")}</div>`;
-  }).join(""):`<div class="empty">No entries yet</div>`;
-}
-
-const rid=()=>Date.now()+Math.random().toString(36).slice(2,6);
-
-$("dirtyDressCard").onclick=e=>{
-  const b=e.target.closest("button");if(!b)return;
-  const add=(i,n)=>{S.dirty[i]=Math.max(0,(S.dirty[i]||0)+n);S.dirtyAt=Date.now()};
-  if(b.id=="soloShirt"){add("shirt",1);asking=true}
-  else if(b.dataset.a){if(b.dataset.a=="y")add("pant",1);asking=false}
-  else if(b.dataset.di)add(b.dataset.di,+b.dataset.d);
-  else return;
-  save();render();
-};
-
-$("dirtyInnersCard").onclick=e=>{
-  const b=e.target.closest("button");if(!b)return;
-  const add=(i,n)=>{S.dirty[i]=Math.max(0,(S.dirty[i]||0)+n);S.dirtyAt=Date.now()};
-  if(b.id=="soloInner"){add("baniyan",1);add("underwear",1)}
-  else if(b.dataset.di)add(b.dataset.di,+b.dataset.d);
-  else return;
-  save();render();
-};
-
-$("putDressCard").onclick=e=>{
-  const hwBtn=e.target.closest("[data-hw-single]");
-  if(hwBtn){executeHandwash(hwBtn.dataset.hwSingle);return}
-  if(e.target.closest("#logHandwashDress")){executeHandwash("dress");return}
-  const rcvBtn=e.target.closest("[data-rcv-type]");
-  if(rcvBtn){
-    const now=Date.now();
-    S.records.forEach(r=>{if(!r.recvAt&&r.type=="dress"&&r.method!=="handwash")r.recvAt=now});
-    save();render();return;
-  }
-  if(!e.target.closest("#logPutDress"))return;
-  const now=Date.now();
-  planGroup("dress").filter(p=>!p.handwash && p.put>0).forEach(p=>{
-    S.records.push({id:rid(),type:"dress",item:p.i,n:p.put,putAt:now,recvAt:null,method:"laundry"});
-    S.dirty[p.i]=p.keep;
-  });
-  S.cfg.lastPutTime=now;
-  S.dirtyAt=now;
-  save();render();
-};
-
-$("putInnersCard").onclick=e=>{
-  const hwBtn=e.target.closest("[data-hw-single]");
-  if(hwBtn){executeHandwash(hwBtn.dataset.hwSingle);return}
-  if(e.target.closest("#logHandwashInners")){executeHandwash("inners");return}
-  const rcvBtn=e.target.closest("[data-rcv-type]");
-  if(rcvBtn){
-    const now=Date.now();
-    S.records.forEach(r=>{if(!r.recvAt&&r.type=="inners"&&r.method!=="handwash")r.recvAt=now});
-    save();render();return;
-  }
-  if(!e.target.closest("#logPutInners"))return;
-  const now=Date.now();
-  planGroup("inners").filter(p=>!p.handwash && p.put>0).forEach(p=>{
-    S.records.push({id:rid(),type:"inners",item:p.i,n:p.put,putAt:now,recvAt:null,method:"laundry"});
-    S.dirty[p.i]=0;
-  });
-  S.dirtyAt=now;
-  save();render();
-};
-
-document.querySelector(".stats").onclick=e=>{const b=e.target.closest("[data-s]");if(b){open=open==b.dataset.s?"":b.dataset.s;render()}};
-
-$("pend").onclick=e=>{
-  const editBtn=e.target.closest("[data-edit-id]");
-  if(editBtn){
-    openEditModal(editBtn.dataset.editId);
-    return;
-  }
-  const b=e.target.closest("[data-ids]");if(!b)return;
-  const ids=b.dataset.ids.split(",");
-  const now=Date.now();
-  S.records.forEach(r=>{if(ids.includes(r.id))r.recvAt=now});
-  save();render();
-};
-
-$("hwPrefBody").onchange=e=>{
-  const target=e.target.closest("[data-hw-toggle]");
-  if(!target)return;
-  if(target.checked) S.handwash[target.dataset.hwToggle]=true;
-  else delete S.handwash[target.dataset.hwToggle];
-  save();render();
-};
-
-$("totBody").onchange=e=>{
-  const i=e.target.dataset.t;if(!i)return;
-  S.totals[i]=Math.max(0,Math.floor(+e.target.value)||0);
-  e.target.value=S.totals[i];
-  save();render();
-};
-
-$("cfgBody").onchange=e=>{
-  const r=e.target.dataset.r;if(!r)return;
-  S.cfg.rate[r]=Math.max(0,parseFloat(e.target.value)||0);
-  save();render();
-};
-
-$("clr").onclick=()=>{
-  $("modalTitle").textContent="Clear History";
-  $("modalCustomContent").innerHTML="<p>Are you sure you want to clear history? This cannot be undone.</p>";
-  pendingModalAction=()=>{S.records=[];S.cfg.lastPutTime=null;save();render();};
-  $("modalBox").style.display="flex";
-};
-
-$("modalCancel").onclick=closeModal;
-$("modalOk").onclick=()=>{
-  if(pendingModalAction)pendingModalAction();
-  closeModal();
-};
-
-load();
-buildHandwashPref();
-buildTotals();
-buildCfg();
-render();
-</script>
-</body>
-</html>
+        </div>`).join
