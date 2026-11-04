@@ -21,9 +21,12 @@ h2:first-child{margin-top:0}
 .stat b{display:block;font-size:20px}
 .stat span{font-size:12px;color:var(--mute)}
 .brk .r{display:flex;justify-content:space-between;padding:4px 0;text-transform:capitalize}
+.turnaround-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.turnaround-card div b{display:block;font-size:14px}
+.turnaround-card div small{color:var(--mute);font-size:12px}
+.turnaround-card input{width:70px;text-align:center;font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:6px}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 @media (max-width:700px){.two-col{grid-template-columns:1fr}}
-
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px}
 @media (max-width:520px){.dg{grid-template-columns:1fr}}
 .dg>div{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize;padding:2px 0}
@@ -82,11 +85,13 @@ details.tot summary{cursor:pointer;color:var(--mute);font-size:13px}
 <h1>Laundry Keeper</h1>
 <div class="sub">Log dirty clothes, handwash or put for laundry, and track returns.</div>
 
-<div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px">
-  <span style="font-size:13px">Laundry turnaround days (sustain buffer):</span>
-  <div style="display:flex;align-items:center;gap:6px">
-    <input type="number" id="sustainDays" min="1" max="30" value="5" style="width:54px;text-align:center;font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:6px;padding:4px">
-    <span style="font-size:13px;color:var(--mute)">days</span>
+<div class="turnaround-card">
+  <div>
+    <b>Laundry Turnaround Buffer</b>
+    <small>Days clean clothes must sustain you</small>
+  </div>
+  <div>
+    <input type="number" id="cycleDaysInput" min="1" max="30" value="5">
   </div>
 </div>
 
@@ -160,7 +165,7 @@ let S={
   dirty:{},
   dirtyAt:0,
   handwash:{},
-  cfg:{lastPutTime:null,rate:{},sustainDays:5}
+  cfg:{sustainDays:5,rate:{}}
 };
 let open="",asking=false,pendingModalAction=null;
 
@@ -177,8 +182,9 @@ function load(){
   S.totals=S.totals||{};
   S.dirty=S.dirty||{};
   S.handwash=S.handwash||{};
-  S.cfg=Object.assign({lastPutTime:null,rate:{},sustainDays:5},S.cfg||{});
-  if($("sustainDays")) $("sustainDays").value = S.cfg.sustainDays || 5;
+  S.cfg=Object.assign({sustainDays:5,rate:{}},S.cfg||{});
+  if(!S.cfg.sustainDays)S.cfg.sustainDays=5;
+  $("cycleDaysInput").value=S.cfg.sustainDays;
 }
 
 function save(){
@@ -187,9 +193,7 @@ function save(){
 
 function getDailyRate(i){return S.cfg.rate[i]!=null?S.cfg.rate[i]:(DAILY_RATE[i]||0.5)}
 function isHandwash(i){return !!S.handwash[i]}
-function getElapsedDays(){
-  return S.cfg.sustainDays || 5;
-}
+function getCycleDays(){return Math.max(1,parseInt(S.cfg.sustainDays)||5)}
 
 function buildHandwashPref(){
   $("hwPrefBody").innerHTML=Object.entries(GROUPS).map(([g,items])=>
@@ -245,7 +249,7 @@ function outMap(){
 
 function planGroup(grpKey){
   const o=outMap();
-  const cycleDays=getElapsedDays();
+  const cycleDays=getCycleDays();
 
   const pantClean=Math.max(0,(S.totals["pant"]||0)-(o["pant"]||0)-(S.dirty["pant"]||0));
   const jeansClean=Math.max(0,(S.totals["jeans"]||0)-(o["jeans"]||0)-(S.dirty["jeans"]||0));
@@ -298,7 +302,7 @@ function openEditModal(recordId){
   if(!r)return;
   $("modalTitle").textContent=`Edit ${r.item}`;
   $("modalCustomContent").innerHTML=`
-    <p>Update quantity in laundry (set to 0 to remove):</p>
+    <p>Update quantity in laundry (set to 0 to delete):</p>
     <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin:15px 0">
       <button class="btn-sm" style="font-size:18px;width:34px;height:34px" id="editMinus">−</button>
       <input type="number" id="editVal" min="0" value="${r.n}" style="width:70px;text-align:center;font-size:18px;padding:4px;border:1px solid var(--line);border-radius:6px">
@@ -337,11 +341,11 @@ function render(){
   document.querySelectorAll(".stat").forEach(b=>b.classList.toggle("on",b.dataset.s==open));
   const B=$("brk");B.hidden=!open;
   if(open){
-    const f={out,ward,all:own}[open],t={out:"In laundry now",ward:"Left in wardrobe",all:"Total owned"}[open];
+    const f={out,ward,all:own}[open],t={out:"In laundry now",ward:"Left in wardrobe",all:"Total items owned"}[open];
     B.innerHTML=`<h2>${t}</h2>`+Object.entries(GROUPS).map(([g,items])=>`<div class="mute" style="margin-top:6px;text-transform:uppercase;font-size:11px">${g} · ${items.reduce((a,i)=>a+f(i),0)}</div>`+items.map(i=>`<div class="r"><span>${i}</span><b>${f(i)}</b></div>`).join("")).join("");
   }
 
-  // DIRTY DRESS
+  // 1. DIRTY DRESS
   $("dirtyDressCard").innerHTML=`<h2>Dirty Dress</h2><button class="solo" id="soloShirt">+ 1 Shirt</button>`+
     (asking?`<div class="ask"><span>Shirt added. Add a pant too?</span><button data-a="y">Yes</button><button data-a="n">No</button></div>`:"")+
     `<div class="dg">${GROUPS.dress.map(i=>`<div>
@@ -353,7 +357,7 @@ function render(){
       </span>
     </div>`).join("")}</div>`;
 
-  // PUT DRESS
+  // 2. PUT DRESS
   const pDress=planGroup("dress");
   const dLaundryRows=pDress.filter(p=>!p.handwash && (p.D>0||(p.own>0&&p.short>0)));
   const dHandwashRows=pDress.filter(p=>p.handwash && p.D>0);
@@ -372,7 +376,7 @@ function render(){
     (outDressCount?`<div class="rcv-block"><div><b>${outDressCount} dress in laundry</b></div><button class="rcv" data-rcv-type="dress">Received All</button></div>`:"");
   $("putDressCard").innerHTML=dressPutHtml;
 
-  // DIRTY INNERS
+  // 3. DIRTY INNERS
   $("dirtyInnersCard").innerHTML=`<h2>Dirty Inners</h2><button class="solo" id="soloInner">+ 1 Inner Set (Baniyan + Underwear)</button>`+
     `<div class="dg">${GROUPS.inners.map(i=>`<div>
       <span class="item-meta"><span>${i}</span>${isHandwash(i)?`<span class="badge-hw">HW</span>`:""}</span>
@@ -383,7 +387,7 @@ function render(){
       </span>
     </div>`).join("")}</div>`;
 
-  // PUT INNERS
+  // 4. PUT INNERS
   const pInners=planGroup("inners");
   const iLaundryRows=pInners.filter(p=>!p.handwash && p.D>0);
   const iHandwashRows=pInners.filter(p=>p.handwash && p.D>0);
@@ -402,7 +406,7 @@ function render(){
     (outInnersCount?`<div class="rcv-block"><div><b>${outInnersCount} inners in laundry</b></div><button class="rcv" data-rcv-type="inners">Received All</button></div>`:"");
   $("putInnersCard").innerHTML=innersPutHtml;
 
-  // PENDING IN LAUNDRY WITH EDIT AND ~edited~ TAG
+  // 5. PENDING LAUNDRY WITH EDIT AND ~edited~
   const pend=S.records.filter(r=>!r.recvAt && r.method!=="handwash").slice().reverse();
   $("pend").innerHTML=pend.length?group(pend).map(g=>`
     <div class="grp">
@@ -421,7 +425,7 @@ function render(){
         </div>`).join("")}
     </div>`).join(""):`<div class="empty">Nothing pending in laundry</div>`;
 
-  // HISTORY
+  // 6. HISTORY
   const L=S.records.slice().reverse();
   $("hist").innerHTML=L.length?group(L).map(g=>{
     if(g.method==="handwash"){
@@ -433,6 +437,12 @@ function render(){
 }
 
 const rid=()=>Date.now()+Math.random().toString(36).slice(2,6);
+
+$("cycleDaysInput").onchange=e=>{
+  S.cfg.sustainDays=Math.max(1,parseInt(e.target.value)||5);
+  e.target.value=S.cfg.sustainDays;
+  save();render();
+};
 
 $("dirtyDressCard").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -469,7 +479,6 @@ $("putDressCard").onclick=e=>{
     S.records.push({id:rid(),type:"dress",item:p.i,n:p.put,putAt:now,recvAt:null,method:"laundry"});
     S.dirty[p.i]=p.keep;
   });
-  S.cfg.lastPutTime=now;
   S.dirtyAt=now;
   save();render();
 };
@@ -530,16 +539,10 @@ $("cfgBody").onchange=e=>{
   save();render();
 };
 
-$("sustainDays").onchange=e=>{
-  S.cfg.sustainDays=Math.max(1,parseInt(e.target.value)||5);
-  e.target.value=S.cfg.sustainDays;
-  save();render();
-};
-
 $("clr").onclick=()=>{
   $("modalTitle").textContent="Clear History";
   $("modalCustomContent").innerHTML="<p>Are you sure you want to clear history? This cannot be undone.</p>";
-  pendingModalAction=()=>{S.records=[];S.cfg.lastPutTime=null;save();render();};
+  pendingModalAction=()=>{S.records=[];save();render();};
   $("modalBox").style.display="flex";
 };
 
