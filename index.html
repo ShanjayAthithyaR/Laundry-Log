@@ -8,72 +8,86 @@
 :root{--bg:#fafaf9;--card:#fff;--text:#1c1917;--mute:#78716c;--line:#e7e5e4;--acc:#2563eb;--accT:#fff;--warn:#d97706;--ok:#16a34a;--hw:#0284c7;--hw-bg:#e0f2fe;--hw-text:#0369a1;color-scheme:light;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121110;--card:#1c1b19;--text:#f5f5f4;--mute:#a8a29e;--line:#2e2c29;--acc:#60a5fa;--accT:#0b1220;--warn:#fbbf24;--ok:#4ade80;--hw:#38bdf8;--hw-bg:#0c2a42;--hw-text:#bae6fd;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:20px;margin:0 0 2px}
-.sub{color:var(--mute);font-size:13px;margin-bottom:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
-h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 0 8px;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+h1{font-size:19px;margin:0 0 2px}
+.sub{color:var(--mute);font-size:12px;margin-bottom:14px}
+/* Voice Assistant Bar */
+.voice-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.voice-info{display:flex;flex-direction:column;gap:2px}
+.voice-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.voice-hint{font-size:11px;color:var(--mute)}
+.mic-btn{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--text);transition:all .2s ease}
+.mic-btn:hover{border-color:var(--acc);color:var(--acc)}
+.mic-btn.listening{background:#fee2e2;border-color:#ef4444;color:#dc2626;animation:pulseMic 1.5s infinite}
+@keyframes pulseMic{0%,100%{opacity:1}50%{opacity:0.6}}
+.voice-msg{font-size:12px;color:var(--ok);margin-top:4px}
+.voice-msg.err{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:10px 0 6px;font-weight:600}
 h2:first-child{margin-top:0}
-.stats{display:flex;gap:8px;margin-bottom:14px}
-.stat{flex:1;text-align:left;font:inherit;color:var(--text);cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stats{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;text-align:left;font:inherit;color:var(--text);cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
 .stat.on{border-color:var(--acc)}
-.stat b{display:block;font-size:22px}
-.stat span{font-size:12px;color:var(--mute)}
-.brk .r{display:flex;justify-content:space-between;padding:5px 0;text-transform:capitalize}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:11px;color:var(--mute)}
+.brk .r{display:flex;justify-content:space-between;padding:4px 0;text-transform:capitalize}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 @media (max-width:700px){.two-col{grid-template-columns:1fr}}
 
-.dg{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:12px}
-@media (max-width:520px){.dg{grid-template-columns:1fr}}
-.dg>div{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize;padding:2px 0}
-.item-meta{display:flex;align-items:center;gap:6px}
-.stp{display:flex;align-items:center;gap:6px}
-.stp button{width:28px;height:28px;font-size:16px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;line-height:1}
-.stp b{min-width:18px;text-align:center}
-.solo{width:100%;border:1px dashed var(--acc);background:none;color:var(--acc);padding:11px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
-.ask{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.dg{display:grid;grid-template-columns:1fr;gap:4px;margin-top:8px}
+.dg>div{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize;padding:3px 0}
+.item-meta{display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-size:13px}
+.stp{display:flex;align-items:center;gap:4px;margin-left:auto}
+.stp button{width:26px;height:26px;font-size:15px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;line-height:1}
+.stp b{min-width:20px;text-align:center;font-size:13px}
+
+.solo{width:100%;border:1px dashed var(--line);background:none;color:var(--acc);padding:8px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.solo:hover{border-color:var(--acc)}
+.ask{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}
 .ask span{flex:1}
-.ask button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}
+.ask button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
 .ask button[data-a="y"]{background:var(--acc);border-color:var(--acc);color:var(--accT)}
-.go{width:100%;border:0;background:var(--acc);color:var(--accT);padding:12px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
-.go.hw-btn{background:var(--hw);color:#fff;margin-top:8px}
-.pl{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.go{width:100%;border:0;background:var(--acc);color:var(--accT);padding:10px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;margin-top:10px}
+.go.hw-btn{background:var(--hw);color:#fff;margin-top:6px}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .pl:last-of-type{border-bottom:0}
 .pv{text-align:right;white-space:nowrap}
-.pv b{font-size:18px}
-small,.mute{color:var(--mute);font-size:12px}
+.pv b{font-size:16px}
+small,.mute{color:var(--mute);font-size:11px}
 small.w{color:var(--warn)}
-.badge-hw{font-size:10px;font-weight:600;padding:2px 6px;border-radius:6px;background:var(--hw-bg);color:var(--hw-text);text-transform:uppercase}
-.hw-inline-btn{border:1px solid var(--hw);background:none;color:var(--hw);font-size:11px;font-weight:600;padding:3px 7px;border-radius:6px;cursor:pointer;margin-top:4px}
-.grp{padding:10px 0;border-bottom:1px solid var(--line)}
+.badge-hw{font-size:9px;font-weight:600;padding:1px 5px;border-radius:4px;background:var(--hw-bg);color:var(--hw-text);text-transform:uppercase}
+.hw-inline-btn{border:1px solid var(--hw);background:none;color:var(--hw);font-size:11px;font-weight:600;padding:2px 6px;border-radius:5px;cursor:pointer}
+.grp{padding:8px 0;border-bottom:1px solid var(--line)}
 .grp:last-child{border-bottom:0}
-.gh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
-.gh b{font-weight:600}
-.ln{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;text-transform:capitalize}
-.rcv{border:1px solid var(--ok);color:var(--ok);background:none;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.gh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.gh b{font-weight:600;font-size:13px}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;text-transform:capitalize;font-size:13px}
+.rcv{border:1px solid var(--ok);color:var(--ok);background:none;border-radius:6px;padding:4px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .rcv:hover{background:var(--ok);color:#fff}
-.btn-sm{border:1px solid var(--line);background:none;color:var(--mute);border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer}
+.btn-sm{border:1px solid var(--line);background:none;color:var(--mute);border-radius:5px;padding:2px 6px;font-size:11px;cursor:pointer}
 .btn-sm:hover{color:var(--text);border-color:var(--mute)}
-.rcv-block{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
-.hist{display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px}
+.btn-action{border:1px solid var(--line);background:var(--bg);color:var(--text);padding:3px 8px;border-radius:5px;font-size:11px;cursor:pointer}
+.btn-action.primary{background:var(--acc);color:var(--accT);border-color:var(--acc)}
+.rcv-block{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:10px}
+.hist{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px}
 .hist h2{margin:0}
-.hist button{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer}
-.st{font-size:12px;font-weight:600}
+.hist button{border:0;background:none;color:var(--mute);font:inherit;font-size:12px;cursor:pointer}
+.st{font-size:11px;font-weight:600}
 .st.p{color:var(--warn)}.st.d{color:var(--ok)}.st.h{color:var(--hw)}
-.empty{color:var(--mute);text-align:center;padding:12px 0}
-details.tot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
-details.tot summary{cursor:pointer;color:var(--mute);font-size:13px}
-.trow{display:flex;align-items:center;justify-content:space-between;padding:6px 0;text-transform:capitalize}
-.trow input[type="number"]{width:80px;text-align:center;font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:5px}
+.empty{color:var(--mute);text-align:center;padding:10px 0;font-size:13px}
+details.tot{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+details.tot summary{cursor:pointer;color:var(--mute);font-size:12px}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;text-transform:capitalize;font-size:13px}
+.trow input[type="number"]{width:70px;text-align:center;font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:6px;padding:3px}
 .toggle-chip{display:inline-flex;align-items:center;cursor:pointer;font-size:12px;gap:6px}
 .edited-tag{font-style:italic;color:var(--mute);font-size:11px;margin-left:4px}
 .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
-.modal{background:var(--card);border-radius:14px;border:1px solid var(--line);padding:18px;max-width:380px;width:100%}
-.modal h3{margin:0 0 8px;font-size:16px}
-.modal p{margin:0 0 16px;font-size:14px;color:var(--mute)}
+.modal{background:var(--card);border-radius:12px;border:1px solid var(--line);padding:16px;max-width:340px;width:100%}
+.modal h3{margin:0 0 6px;font-size:15px}
+.modal p{margin:0 0 12px;font-size:13px;color:var(--mute)}
 .modal-acts{display:flex;justify-content:flex-end;gap:8px}
-.modal-acts button{padding:8px 14px;font:inherit;border-radius:8px;cursor:pointer;border:1px solid var(--line)}
+.modal-acts button{padding:6px 12px;font:inherit;border-radius:6px;cursor:pointer;border:1px solid var(--line)}
 .modal-acts .btn-primary{background:var(--acc);color:var(--accT);border-color:var(--acc)}
 </style>
 </head>
@@ -82,6 +96,21 @@ details.tot summary{cursor:pointer;color:var(--mute);font-size:13px}
 <h1>Laundry Keeper</h1>
 <div class="sub">Log dirty clothes, handwash or put for laundry, and track returns.</div>
 
+<!-- Bilingual Voice Assistant Bar -->
+<div class="voice-bar">
+  <div class="voice-info">
+    <div class="voice-title">
+      <span>🎤 Voice Assistant</span>
+      <span class="badge-hw" style="background:#f1f5f9;color:var(--mute)">Eng & தமிழ்</span>
+    </div>
+    <div class="voice-hint" id="voiceStatus">Tap mic and say "1 shirt 1 pant" or "ஒரு சட்டை ரெண்டு பேண்ட்"</div>
+  </div>
+  <button id="micBtn" class="mic-btn" type="button">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+    <span id="micLabel">Speak</span>
+  </button>
+</div>
+
 <div class="stats">
   <button class="stat" data-s="out"><b id="sOut">0</b><span>In laundry now</span></button>
   <button class="stat" data-s="ward"><b id="sWard">0</b><span>Left in wardrobe</span></button>
@@ -89,17 +118,24 @@ details.tot summary{cursor:pointer;color:var(--mute);font-size:13px}
 </div>
 <div class="card brk" id="brk" hidden></div>
 
+<!-- Main 2-Column Section: Left (Dress) and Right (Daily Laundry) -->
 <div class="two-col">
+  <!-- LEFT: DRESS COLUMN -->
   <div>
-    <div class="card" id="dirtyDressCard"></div>
+    <div class="card" id="dailyDressEntryCard"></div>
+    <div class="card" id="dirtyDressBasketCard"></div>
     <div class="card" id="putDressCard"></div>
   </div>
+
+  <!-- RIGHT: DAILY LAUNDRY COLUMN -->
   <div>
-    <div class="card" id="dirtyInnersCard"></div>
-    <div class="card" id="putInnersCard"></div>
+    <div class="card" id="dailyLaundryEntryCard"></div>
+    <div class="card" id="dirtyLaundryBasketCard"></div>
+    <div class="card" id="putLaundryCard"></div>
   </div>
 </div>
 
+<!-- In Laundry Pending Status -->
 <div class="card">
   <h2>In Laundry (Pending Return)</h2>
   <div id="pend"></div>
@@ -108,7 +144,6 @@ details.tot summary{cursor:pointer;color:var(--mute);font-size:13px}
 <div class="hist"><h2>History</h2><button id="clr">Clear</button></div>
 <div class="card" id="hist"></div>
 
-<details class="tot"><summary>Handwash Preferences (wash by myself instead of laundry)</summary><div id="hwPrefBody"></div></details>
 <details class="tot"><summary>Set how many of each item I own</summary><div id="totBody"></div></details>
 <details class="tot">
   <summary>Turnaround cycle & daily usage rate</summary>
@@ -118,6 +153,7 @@ details.tot summary{cursor:pointer;color:var(--mute);font-size:13px}
   </div>
   <div id="cfgBody"></div>
 </details>
+<details class="tot"><summary>Handwash Preferences (wash by myself instead of laundry)</summary><div id="hwPrefBody"></div></details>
 </main>
 
 <div id="modalBox" class="modal-overlay" style="display:none">
@@ -134,7 +170,7 @@ details.tot summary{cursor:pointer;color:var(--mute);font-size:13px}
 <script>
 const GROUPS={
   dress:["shirt","pant","jeans","tshirt","bermuda","bedsheet","towel","pillow cover"],
-  inners:["baniyan","underwear","socks"]
+  "daily laundry":["baniyan","underwear","socks","handkerchief"]
 };
 
 const DAILY_RATE={
@@ -148,7 +184,8 @@ const DAILY_RATE={
   "pillow cover":0.2,
   baniyan:1,
   underwear:1,
-  socks:1
+  socks:1,
+  handkerchief:1
 };
 
 const $=id=>document.getElementById(id);
@@ -157,6 +194,8 @@ let S={
   records:[],
   totals:{},
   dirty:{},
+  dailyDressInput:{},
+  dailyLaundryInput:{},
   dirtyAt:0,
   handwash:{},
   cfg:{lastPutTime:null,rate:{},sustainDays:5}
@@ -169,22 +208,29 @@ const dayF=t=>new Date(t).toLocaleDateString([], {day:"numeric",month:"short",ye
 
 function load(){
   try{
-    const r=localStorage.getItem("laundry-v10") || localStorage.getItem("laundry-v9") || localStorage.getItem("laundry-v8") || localStorage.getItem("laundry-v7");
+    const r=localStorage.getItem("laundry-v13") || localStorage.getItem("laundry-v12") || localStorage.getItem("laundry-v11") || localStorage.getItem("laundry-v10");
     if(r) {
       const parsed=JSON.parse(r);
+      if(parsed.records){
+        parsed.records.forEach(rec=>{
+          if(rec.type==="inners") rec.type="daily laundry";
+        });
+      }
       S=Object.assign(S,parsed);
     }
   }catch(e){}
   S.records=S.records||[];
   S.totals=S.totals||{};
   S.dirty=S.dirty||{};
+  S.dailyDressInput=S.dailyDressInput||{};
+  S.dailyLaundryInput=S.dailyLaundryInput||{};
   S.handwash=S.handwash||{};
   S.cfg=Object.assign({lastPutTime:null,rate:{},sustainDays:5},S.cfg||{});
   S.cfg.rate=S.cfg.rate||{};
 }
 
 function save(){
-  try{localStorage.setItem("laundry-v10",JSON.stringify(S))}catch(e){}
+  try{localStorage.setItem("laundry-v13",JSON.stringify(S))}catch(e){}
 }
 
 function getDailyRate(i){return S.cfg.rate[i]!=null?S.cfg.rate[i]:(DAILY_RATE[i]||0.5)}
@@ -193,7 +239,7 @@ function getCycleDays(){return S.cfg.sustainDays||5}
 
 function buildHandwashPref(){
   $("hwPrefBody").innerHTML=Object.entries(GROUPS).map(([g,items])=>
-    `<h2>${g}</h2>`+items.map(i=>`
+    `<h2 style="text-transform:capitalize">${g}</h2>`+items.map(i=>`
       <div class="trow">
         <span>${i}</span>
         <label class="toggle-chip">
@@ -207,7 +253,7 @@ function buildHandwashPref(){
 
 function buildTotals(){
   $("totBody").innerHTML=Object.entries(GROUPS).map(([g,items])=>
-    `<h2>${g}</h2>`+items.map(i=>`
+    `<h2 style="text-transform:capitalize">${g}</h2>`+items.map(i=>`
       <div class="trow">
         <span>${i}</span>
         <input type="number" min="0" value="${S.totals[i]||0}" data-t="${i}">
@@ -219,7 +265,7 @@ function buildTotals(){
 function buildCfg(){
   $("cycleDaysInp").value=getCycleDays();
   $("cfgBody").innerHTML=Object.entries(GROUPS).map(([g,items])=>
-    `<h2>${g}</h2>`+items.map(i=>`
+    `<h2 style="text-transform:capitalize">${g}</h2>`+items.map(i=>`
       <div class="trow">
         <span>${i} / day</span>
         <input type="number" step="0.1" min="0" value="${getDailyRate(i)}" data-r="${i}">
@@ -254,7 +300,7 @@ function planGroup(grpKey){
   return GROUPS[grpKey].map(i=>{
     const own=S.totals[i]||0,L=o[i]||0,D=S.dirty[i]||0,C=Math.max(0,own-L-D);
     const handwash=isHandwash(i);
-    if(grpKey=="inners"){
+    if(grpKey=="daily laundry"){
       return {i,own,L,D,C,N:0,short:0,keep:0,put:D,handwash};
     }
 
@@ -274,9 +320,18 @@ function planGroup(grpKey){
   });
 }
 
+function putDirectToLaundry(item, count=1){
+  const now=Date.now();
+  const grpType=GROUPS.dress.includes(item)?"dress":"daily laundry";
+  S.records.push({id:rid(),type:grpType,item,n:count,putAt:now,recvAt:null,method:"laundry"});
+  S.cfg.lastPutTime=now;
+  save();
+  render();
+}
+
 function executeHandwash(itemOrGroup){
   const now=Date.now();
-  if(itemOrGroup==="dress" || itemOrGroup==="inners"){
+  if(itemOrGroup==="dress" || itemOrGroup==="daily laundry"){
     GROUPS[itemOrGroup].filter(i=>isHandwash(i) && (S.dirty[i]||0)>0).forEach(i=>{
       S.records.push({id:rid(),type:itemOrGroup,item:i,n:S.dirty[i],putAt:now,recvAt:now,method:"handwash"});
       S.dirty[i]=0;
@@ -285,7 +340,7 @@ function executeHandwash(itemOrGroup){
     const item=itemOrGroup;
     const n=S.dirty[item]||0;
     if(n>0){
-      const grpType=GROUPS.dress.includes(item)?"dress":"inners";
+      const grpType=GROUPS.dress.includes(item)?"dress":"daily laundry";
       S.records.push({id:rid(),type:grpType,item,n,putAt:now,recvAt:now,method:"handwash"});
       S.dirty[item]=0;
     }
@@ -336,25 +391,70 @@ function render(){
   $("sOut").textContent=sum(out);$("sWard").textContent=sum(ward);$("sAll").textContent=sum(own);
 
   document.querySelectorAll(".stat").forEach(b=>b.classList.toggle("on",b.dataset.s==open));
-  const B=$("brk");B.hidden=!open;
-  if(open){
-    const f={out,ward,all:own}[open],t={out:"In laundry now",ward:"Left in wardrobe",all:"Total items owned"}[open];
-    B.innerHTML=`<h2>${t}, by category</h2>`+Object.entries(GROUPS).map(([g,items])=>`<div class="mute" style="margin-top:8px;text-transform:uppercase;letter-spacing:.06em">${g} · ${items.reduce((a,i)=>a+f(i),0)}</div>`+items.map(i=>`<div class="r"><span>${i} ${isHandwash(i)?`<span class="badge-hw">Handwash</span>`:""}</span><b>${f(i)}</b></div>`).join("")).join("");
+  const B=$("brk");
+  if(B){
+    B.hidden=!open;
+    if(open){
+      const f={out,ward,all:own}[open],t={out:"In laundry now",ward:"Left in wardrobe",all:"Total items owned"}[open];
+      B.innerHTML=`<h2>${t}, by category</h2>`+Object.entries(GROUPS).map(([g,items])=>`<div class="mute" style="margin-top:8px;text-transform:uppercase;letter-spacing:.06em">${g} · ${items.reduce((a,i)=>a+f(i),0)}</div>`+items.map(i=>`<div class="r"><span>${i} ${isHandwash(i)?`<span class="badge-hw">Handwash</span>`:""}</span><b>${f(i)}</b></div>`).join("")).join("");
+    }
   }
 
-  // 1. DIRTY DRESS
-  $("dirtyDressCard").innerHTML=`<h2>Dirty Dress · Daily Entry</h2><button class="solo" id="soloShirt">+ 1 Shirt</button>`+
-    (asking?`<div class="ask"><span>Shirt added. Add a pant too?</span><button data-a="y">Yes</button><button data-a="n">No</button></div>`:"")+
-    `<div class="dg">${GROUPS.dress.map(i=>`<div>
-      <span class="item-meta"><span>${i}</span>${isHandwash(i)?`<span class="badge-hw">Handwash</span>`:""}</span>
-      <span class="stp">
-        <button data-di="${i}" data-d="-1">−</button>
-        <b>${S.dirty[i]||0}</b>
-        <button data-di="${i}" data-d="1">+</button>
-      </span>
-    </div>`).join("")}</div>`;
+  // 1. DRESS · DAILY ENTRY
+  const totDressInput = GROUPS.dress.reduce((acc, i) => acc + (S.dailyDressInput[i] || 0), 0);
+  $("dailyDressEntryCard").innerHTML=`
+    <h2>Dress · Daily Entry</h2>
+    <button class="solo" id="soloShirt">+ 1 Shirt</button>
+    ${asking?`<div class="ask"><span>Shirt added. Add a pant too?</span><button data-a="y">Yes</button><button data-a="n">No</button></div>`:""}
+    <div class="dg">
+      ${GROUPS.dress.map(i=>`
+        <div>
+          <span class="item-meta">
+            <span>${i}</span>
+            ${isHandwash(i)?`<span class="badge-hw">Handwash</span>`:""}
+          </span>
+          <span class="stp">
+            <button data-inp-dress="${i}" data-d="-1">−</button>
+            <b>${S.dailyDressInput[i]||0}</b>
+            <button data-inp-dress="${i}" data-d="1">+</button>
+          </span>
+        </div>
+      `).join("")}
+    </div>
+    <button class="go" id="btnPutDressBasket" style="margin-top:14px" ${totDressInput===0 ? 'disabled style="opacity:0.6;cursor:not-allowed"' : ''}>
+      Put ${totDressInput} dress for basket
+    </button>
+  `;
 
-  // 2. PUT DRESS
+  // 2. DIRTY BASKET · DRESS
+  const dirtyDressItems = GROUPS.dress.map(i=>({item:i, count:S.dirty[i]||0})).filter(x=>x.count>0);
+  const totalDirtyDress = dirtyDressItems.reduce((a,x)=>a+x.count,0);
+
+  $("dirtyDressBasketCard").innerHTML=`
+    <h2>Dirty Basket · Dress (${totalDirtyDress})</h2>
+    ${dirtyDressItems.length?`
+      <div style="margin-bottom:6px">
+        ${dirtyDressItems.map(x=>`
+          <div class="pl">
+            <div>
+              <b style="text-transform:capitalize">${x.item}</b>
+              ${isHandwash(x.item)?`<span class="badge-hw">Handwash</span>`:""}
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="stp">
+                <button data-di="${x.item}" data-d="-1">−</button>
+                <b>${x.count}</b>
+                <button data-di="${x.item}" data-d="1">+</button>
+              </span>
+              ${!isHandwash(x.item)?`<button class="btn-action primary" data-basket-put="${x.item}">Put to Laundry</button>`:`<button class="hw-inline-btn" data-hw-single="${x.item}">Wash</button>`}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `:`<div class="empty">Dirty basket is empty</div>`}
+  `;
+
+  // 3. PUT DRESS CARD (with big blue button)
   const pDress=planGroup("dress");
   const dLaundryRows=pDress.filter(p=>!p.handwash && (p.D>0||(p.own>0&&p.short>0)));
   const dHandwashRows=pDress.filter(p=>p.handwash && p.D>0);
@@ -373,42 +473,84 @@ function render(){
     (outDressCount?`<div class="rcv-block"><div><b>${outDressCount} dress in laundry</b></div><button class="rcv" data-rcv-type="dress">Received All</button></div>`:"");
   $("putDressCard").innerHTML=dressPutHtml;
 
-  // 3. DIRTY INNERS
-  $("dirtyInnersCard").innerHTML=`<h2>Dirty Inners · Daily Entry</h2><button class="solo" id="soloInner">+ 1 Inners Set (Baniyan + Underwear)</button>`+
-    `<div class="dg">${GROUPS.inners.map(i=>`<div>
-      <span class="item-meta"><span>${i}</span>${isHandwash(i)?`<span class="badge-hw">Handwash</span>`:""}</span>
-      <span class="stp">
-        <button data-di="${i}" data-d="-1">−</button>
-        <b>${S.dirty[i]||0}</b>
-        <button data-di="${i}" data-d="1">+</button>
-      </span>
-    </div>`).join("")}</div>`;
+  // 4. DAILY LAUNDRY · DAILY ENTRY
+  const totLaundryInput = GROUPS["daily laundry"].reduce((acc, i) => acc + (S.dailyLaundryInput[i] || 0), 0);
+  $("dailyLaundryEntryCard").innerHTML=`
+    <h2>Daily Laundry · Daily Entry</h2>
+    <button class="solo" id="soloDaily">+ 1 Inners Set (Baniyan + Underwear + Handkerchief)</button>
+    <div class="dg">
+      ${GROUPS["daily laundry"].map(i=>`
+        <div>
+          <span class="item-meta">
+            <span>${i}</span>
+            ${isHandwash(i)?`<span class="badge-hw">Handwash</span>`:""}
+          </span>
+          <span class="stp">
+            <button data-inp-laundry="${i}" data-d="-1">−</button>
+            <b>${S.dailyLaundryInput[i]||0}</b>
+            <button data-inp-laundry="${i}" data-d="1">+</button>
+          </span>
+        </div>
+      `).join("")}
+    </div>
+    <button class="go" id="btnPutLaundryBasket" style="margin-top:14px" ${totLaundryInput===0 ? 'disabled style="opacity:0.6;cursor:not-allowed"' : ''}>
+      Put ${totLaundryInput} items for basket
+    </button>
+  `;
 
-  // 4. PUT INNERS
-  const pInners=planGroup("inners");
-  const iLaundryRows=pInners.filter(p=>!p.handwash && p.D>0);
-  const iHandwashRows=pInners.filter(p=>p.handwash && p.D>0);
-  const totPutInners=iLaundryRows.reduce((a,p)=>a+p.put,0);
-  const totHandwashInners=iHandwashRows.reduce((a,p)=>a+p.D,0);
-  const outInnersCount=S.records.filter(r=>!r.recvAt&&r.type=="inners"&&r.method!=="handwash").reduce((a,r)=>a+r.n,0);
+  // 5. DIRTY BASKET · DAILY LAUNDRY
+  const dirtyDLItems = GROUPS["daily laundry"].map(i=>({item:i, count:S.dirty[i]||0})).filter(x=>x.count>0);
+  const totalDirtyDL = dirtyDLItems.reduce((a,x)=>a+x.count,0);
 
-  let innersPutHtml=`<h2>Wash / Put for Laundry · Inners</h2>`;
-  if(iHandwashRows.length){
-    innersPutHtml+=`<div class="mute" style="margin:4px 0 6px;text-transform:uppercase;letter-spacing:.05em;font-size:11px">Handwash Items (Wash by myself)</div>`+
-      iHandwashRows.map(p=>`<div class="pl"><div><b style="text-transform:capitalize">${p.i}</b> <span class="badge-hw">Handwash</span><br><small>${p.own} owned · ${p.D} dirty</small></div><div class="pv"><b>${p.D}</b><small> dirty</small><br><button class="hw-inline-btn" data-hw-single="${p.i}">Handwash Done</button></div></div>`).join("")+
-      `<button class="go hw-btn" id="logHandwashInners">Handwash all ${totHandwashInners} inners myself</button><div style="height:12px"></div>`;
+  $("dirtyLaundryBasketCard").innerHTML=`
+    <h2>Dirty Basket · Daily Laundry (${totalDirtyDL})</h2>
+    ${dirtyDLItems.length?`
+      <div style="margin-bottom:6px">
+        ${dirtyDLItems.map(x=>`
+          <div class="pl">
+            <div>
+              <b style="text-transform:capitalize">${x.item}</b>
+              ${isHandwash(x.item)?`<span class="badge-hw">Handwash</span>`:""}
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="stp">
+                <button data-di="${x.item}" data-d="-1">−</button>
+                <b>${x.count}</b>
+                <button data-di="${x.item}" data-d="1">+</button>
+              </span>
+              ${!isHandwash(x.item)?`<button class="btn-action primary" data-basket-put-dl="${x.item}">Put to Laundry</button>`:`<button class="hw-inline-btn" data-hw-single="${x.item}">Wash</button>`}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `:`<div class="empty">Dirty basket is empty</div>`}
+  `;
+
+  // 6. PUT DAILY LAUNDRY CARD (with big blue button)
+  const pDL=planGroup("daily laundry");
+  const dlLaundryRows=pDL.filter(p=>!p.handwash && p.D>0);
+  const dlHandwashRows=pDL.filter(p=>p.handwash && p.D>0);
+  const totPutDL=dlLaundryRows.reduce((a,p)=>a+p.put,0);
+  const totHandwashDL=dlHandwashRows.reduce((a,p)=>a+p.D,0);
+  const outDLCount=S.records.filter(r=>!r.recvAt&&r.type=="daily laundry"&&r.method!=="handwash").reduce((a,r)=>a+r.n,0);
+
+  let dlPutHtml=`<h2>Wash / Put for Laundry · Daily Laundry</h2>`;
+  if(dlHandwashRows.length){
+    dlPutHtml+=`<div class="mute" style="margin:4px 0 6px;text-transform:uppercase;letter-spacing:.05em;font-size:11px">Handwash Items (Wash by myself)</div>`+
+      dlHandwashRows.map(p=>`<div class="pl"><div><b style="text-transform:capitalize">${p.i}</b> <span class="badge-hw">Handwash</span><br><small>${p.own} owned · ${p.D} dirty</small></div><div class="pv"><b>${p.D}</b><small> dirty</small><br><button class="hw-inline-btn" data-hw-single="${p.i}">Handwash Done</button></div></div>`).join("")+
+      `<button class="go hw-btn" id="logHandwashDL">Handwash all ${totHandwashDL} items myself</button><div style="height:12px"></div>`;
   }
-  innersPutHtml+=`<div class="mute" style="margin:4px 0 6px;text-transform:uppercase;letter-spacing:.05em;font-size:11px">External Laundry Service</div>`+
-    (iLaundryRows.length?iLaundryRows.map(p=>`<div class="pl"><div><b style="text-transform:capitalize;font-weight:600">${p.i}</b><br><small>${p.own} owned · ${p.D} dirty</small></div><div class="pv"><b>${p.put}</b><small> put to wash</small></div></div>`).join("")+(totPutInners?`<button class="go" id="logPutInners">Put all ${totPutInners} inners for laundry</button>`:""):`<div class="empty">No dirty inners for laundry</div>`)+
-    (outInnersCount?`<div class="rcv-block"><div><b>${outInnersCount} inners in laundry</b></div><button class="rcv" data-rcv-type="inners">Received All</button></div>`:"");
-  $("putInnersCard").innerHTML=innersPutHtml;
+  dlPutHtml+=`<div class="mute" style="margin:4px 0 6px;text-transform:uppercase;letter-spacing:.05em;font-size:11px">External Laundry Service</div>`+
+    (dlLaundryRows.length?dlLaundryRows.map(p=>`<div class="pl"><div><b style="text-transform:capitalize;font-weight:600">${p.i}</b><br><small>${p.own} owned · ${p.D} dirty</small></div><div class="pv"><b>${p.put}</b><small> put to wash</small></div></div>`).join("")+(totPutDL?`<button class="go" id="logPutDL">Put ${totPutDL} daily laundry for laundry</button>`:""):`<div class="empty">No dirty items for laundry</div>`)+
+    (outDLCount?`<div class="rcv-block"><div><b>${outDLCount} daily laundry items in laundry</b></div><button class="rcv" data-rcv-type="daily laundry">Received All</button></div>`:"");
+  $("putLaundryCard").innerHTML=dlPutHtml;
 
   // PENDING IN LAUNDRY WITH EDIT AND ~edited~ TAG
   const pend=S.records.filter(r=>!r.recvAt && r.method!=="handwash").slice().reverse();
   $("pend").innerHTML=pend.length?group(pend).map(g=>`
     <div class="grp">
       <div class="gh">
-        <b>${g.type=="inners"?"Inners":"Dress"} · ${dayF(g.day)}</b>
+        <b style="text-transform:capitalize">${g.type} · ${dayF(g.day)}</b>
         <button class="rcv" data-ids="${g.recs.map(r=>r.id).join(",")}">Received</button>
       </div>
       ${g.recs.map(r=>`
@@ -429,31 +571,121 @@ function render(){
       return `<div class="grp"><div class="gh"><b>Handwashed myself · ${dayF(g.day)}</b><span class="st h">Handwashed</span></div>${g.recs.map(r=>`<div class="ln"><span>${r.n} × ${r.item}</span><small>washed ${tm(r.putAt)}</small></div>`).join("")}</div>`;
     }
     const d=g.recs.filter(r=>r.recvAt).length,st=d==g.recs.length?["d","All received"]:d?["p","Partly received"]:["p","In laundry"];
-    return `<div class="grp"><div class="gh"><b>${g.type=="inners"?"Inners":"Dress"} · Laundry ${dayF(g.day)}</b><span class="st ${st[0]}">${st[1]}</span></div>${g.recs.map(r=>`<div class="ln"><span>${r.n} × ${r.item}</span><small>put ${tm(r.putAt)}${r.recvAt?" · received "+fmt(r.recvAt):""}${r.edited?` <span class="edited-tag">~edited~</span>`:""}</small></div>`).join("")}</div>`;
+    return `<div class="grp"><div class="gh"><b style="text-transform:capitalize">${g.type} · Laundry ${dayF(g.day)}</b><span class="st ${st[0]}">${st[1]}</span></div>${g.recs.map(r=>`<div class="ln"><span>${r.n} × ${r.item}</span><small>put ${tm(r.putAt)}${r.recvAt?" · received "+fmt(r.recvAt):""}${r.edited?` <span class="edited-tag">~edited~</span>`:""}</small></div>`).join("")}</div>`;
   }).join(""):`<div class="empty">No entries yet</div>`;
 }
 
 const rid=()=>Date.now()+Math.random().toString(36).slice(2,6);
 
-$("dirtyDressCard").onclick=e=>{
-  const b=e.target.closest("button");if(!b)return;
-  const add=(i,n)=>{S.dirty[i]=Math.max(0,(S.dirty[i]||0)+n);S.dirtyAt=Date.now()};
-  if(b.id=="soloShirt"){add("shirt",1);asking=true}
-  else if(b.dataset.a){if(b.dataset.a=="y")add("pant",1);asking=false}
-  else if(b.dataset.di)add(b.dataset.di,+b.dataset.d);
-  else return;
-  save();render();
+// Handlers for Dress · Daily Entry
+$("dailyDressEntryCard").onclick=e=>{
+  const addInp=(i,n)=>{S.dailyDressInput[i]=Math.max(0,(S.dailyDressInput[i]||0)+n)};
+  if(e.target.id=="soloShirt"){addInp("shirt",1);asking=true;save();render();return;}
+  if(e.target.dataset.a){if(e.target.dataset.a=="y")addInp("pant",1);asking=false;save();render();return;}
+
+  const btn=e.target.closest("[data-inp-dress]");
+  if(btn){
+    addInp(btn.dataset.inpDress, +btn.dataset.d);
+    save();render();return;
+  }
+
+  // Put today's entered dress into dirty basket
+  if(e.target.closest("#btnPutDressBasket")){
+    GROUPS.dress.forEach(i=>{
+      const count = S.dailyDressInput[i] || 0;
+      if(count > 0){
+        S.dirty[i] = (S.dirty[i] || 0) + count;
+        S.dailyDressInput[i] = 0;
+      }
+    });
+    S.dirtyAt=Date.now();
+    save();render();return;
+  }
 };
 
-$("dirtyInnersCard").onclick=e=>{
-  const b=e.target.closest("button");if(!b)return;
-  const add=(i,n)=>{S.dirty[i]=Math.max(0,(S.dirty[i]||0)+n);S.dirtyAt=Date.now()};
-  if(b.id=="soloInner"){add("baniyan",1);add("underwear",1)}
-  else if(b.dataset.di)add(b.dataset.di,+b.dataset.d);
-  else return;
-  save();render();
+// Handlers for Dirty Basket · Dress
+$("dirtyDressBasketCard").onclick=e=>{
+  const stpBtn=e.target.closest("[data-di]");
+  if(stpBtn){
+    const i=stpBtn.dataset.di;
+    S.dirty[i]=Math.max(0,(S.dirty[i]||0)+ (+stpBtn.dataset.d));
+    save();render();return;
+  }
+  const basketPutBtn=e.target.closest("[data-basket-put]");
+  if(basketPutBtn){
+    const i=basketPutBtn.dataset.basketPut;
+    const n=S.dirty[i]||0;
+    if(n>0){
+      putDirectToLaundry(i, n);
+      S.dirty[i]=0;
+      save();render();
+    }
+    return;
+  }
+  const hwBtn=e.target.closest("[data-hw-single]");
+  if(hwBtn){
+    executeHandwash(hwBtn.dataset.hwSingle);
+    return;
+  }
 };
 
+// Handlers for Daily Laundry · Daily Entry
+$("dailyLaundryEntryCard").onclick=e=>{
+  const addInp=(i,n)=>{S.dailyLaundryInput[i]=Math.max(0,(S.dailyLaundryInput[i]||0)+n)};
+  if(e.target.id=="soloDaily"){
+    addInp("baniyan",1);
+    addInp("underwear",1);
+    addInp("handkerchief",1);
+    save();render();return;
+  }
+
+  const btn=e.target.closest("[data-inp-laundry]");
+  if(btn){
+    addInp(btn.dataset.inpLaundry, +btn.dataset.d);
+    save();render();return;
+  }
+
+  // Put today's entered daily laundry into dirty basket
+  if(e.target.closest("#btnPutLaundryBasket")){
+    GROUPS["daily laundry"].forEach(i=>{
+      const count = S.dailyLaundryInput[i] || 0;
+      if(count > 0){
+        S.dirty[i] = (S.dirty[i] || 0) + count;
+        S.dailyLaundryInput[i] = 0;
+      }
+    });
+    S.dirtyAt=Date.now();
+    save();render();return;
+  }
+};
+
+// Handlers for Dirty Basket · Daily Laundry
+$("dirtyLaundryBasketCard").onclick=e=>{
+  const stpBtn=e.target.closest("[data-di]");
+  if(stpBtn){
+    const i=stpBtn.dataset.di;
+    S.dirty[i]=Math.max(0,(S.dirty[i]||0)+ (+stpBtn.dataset.d));
+    save();render();return;
+  }
+  const basketPutBtn=e.target.closest("[data-basket-put-dl]");
+  if(basketPutBtn){
+    const i=basketPutBtn.dataset.basketPutDl;
+    const n=S.dirty[i]||0;
+    if(n>0){
+      putDirectToLaundry(i, n);
+      S.dirty[i]=0;
+      save();render();
+    }
+    return;
+  }
+  const hwBtn=e.target.closest("[data-hw-single]");
+  if(hwBtn){
+    executeHandwash(hwBtn.dataset.hwSingle);
+    return;
+  }
+};
+
+// Put cards (Bulk actions)
 $("putDressCard").onclick=e=>{
   const hwBtn=e.target.closest("[data-hw-single]");
   if(hwBtn){executeHandwash(hwBtn.dataset.hwSingle);return}
@@ -475,20 +707,20 @@ $("putDressCard").onclick=e=>{
   save();render();
 };
 
-$("putInnersCard").onclick=e=>{
+$("putLaundryCard").onclick=e=>{
   const hwBtn=e.target.closest("[data-hw-single]");
   if(hwBtn){executeHandwash(hwBtn.dataset.hwSingle);return}
-  if(e.target.closest("#logHandwashInners")){executeHandwash("inners");return}
+  if(e.target.closest("#logHandwashDL")){executeHandwash("daily laundry");return}
   const rcvBtn=e.target.closest("[data-rcv-type]");
   if(rcvBtn){
     const now=Date.now();
-    S.records.forEach(r=>{if(!r.recvAt&&r.type=="inners"&&r.method!=="handwash")r.recvAt=now});
+    S.records.forEach(r=>{if(!r.recvAt&&r.type=="daily laundry"&&r.method!=="handwash")r.recvAt=now});
     save();render();return;
   }
-  if(!e.target.closest("#logPutInners"))return;
+  if(!e.target.closest("#logPutDL"))return;
   const now=Date.now();
-  planGroup("inners").filter(p=>!p.handwash && p.put>0).forEach(p=>{
-    S.records.push({id:rid(),type:"inners",item:p.i,n:p.put,putAt:now,recvAt:null,method:"laundry"});
+  planGroup("daily laundry").filter(p=>!p.handwash && p.put>0).forEach(p=>{
+    S.records.push({id:rid(),type:"daily laundry",item:p.i,n:p.put,putAt:now,recvAt:null,method:"laundry"});
     S.dirty[p.i]=0;
   });
   S.dirtyAt=now;
@@ -499,10 +731,7 @@ document.querySelector(".stats").onclick=e=>{const b=e.target.closest("[data-s]"
 
 $("pend").onclick=e=>{
   const editBtn=e.target.closest("[data-edit-id]");
-  if(editBtn){
-    openEditModal(editBtn.dataset.editId);
-    return;
-  }
+  if(editBtn){openEditModal(editBtn.dataset.editId);return}
   const b=e.target.closest("[data-ids]");if(!b)return;
   const ids=b.dataset.ids.split(",");
   const now=Date.now();
@@ -555,6 +784,147 @@ buildHandwashPref();
 buildTotals();
 buildCfg();
 render();
+
+// ==================== BILINGUAL VOICE ASSISTANT (ENG + TAMIL) ====================
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isListening = false;
+
+// Tamil & English quantity mapping
+const WORD_NUMS = {
+  // English
+  "a":1, "an":1, "one":1, "two":2, "three":3, "four":4, "five":5, "six":6, "seven":7, "eight":8, "nine":9, "ten":10,
+  // Tamil script
+  "ஒரு":1, "ஒன்னு":1, "ஒன்று":1, "ரெண்டு":2, "இரண்டு":2, "மூன்று":3, "மூணு":3, "நான்கு":4, "நாலு":4, "ஐந்து":5, "அஞ்சு":5, "ஆறு":6, "ஏழு":7, "எட்டு":8, "ஒன்பது":9, "பத்து":10,
+  // Tanglish
+  "oru":1, "onnu":1, "rendu":2, "irandu":2, "moonu":3, "naalu":4, "anju":5, "aaru":6, "yezhu":7, "ettu":8, "onbathu":9, "pathu":10
+};
+
+// Item dictionaries across English, Tamil script & Tanglish transliterations
+const ITEM_SYNONYMS = {
+  "shirt": ["shirt", "shirts", "சட்டை", "சட்டைங்க", "chattai", "shart"],
+  "pant": ["pant", "pants", "பேண்ட்", "கால்சட்டை", "kaalsattai"],
+  "jeans": ["jeans", "jean", "ஜீன்ஸ்", "ஜீன்"],
+  "tshirt": ["tshirt", "t-shirt", "t shirt", "டிசர்ட்", "டி-சர்ட்", "டி சர்ட்"],
+  "bermuda": ["bermuda", "bermudas", "shorts", "ஷார்ட்ஸ்", "பர்முடா"],
+  "bedsheet": ["bedsheet", "bed sheet", "போர்வை", "படுக்கை விரிப்பு", "porvai"],
+  "towel": ["towel", "towels", "துண்டு", "துவாலை", "thundu", "thuvalu"],
+  "pillow cover": ["pillow cover", "pillowcase", "தலையணை உறை", "thalayanai urai", "pillow"],
+  "baniyan": ["baniyan", "banyan", "vest", "பனியன்", "வேஸ்ட்"],
+  "underwear": ["underwear", "underwears", "ஜட்டி", "அண்டர்வேர்", "jatti", "briefs"],
+  "socks": ["socks", "sock", "கால் உறை", "சாக்ஸ்"],
+  "handkerchief": ["handkerchief", "hanky", "kercheif", "கைக்குட்டை", "கர்சீப்", "kutti thundu"]
+};
+
+function parseVoiceInput(text) {
+  const clean = text.toLowerCase();
+  const found = [];
+
+  // Match items from longest phrase to single words
+  Object.entries(ITEM_SYNONYMS).forEach(([canonical, variants]) => {
+    variants.forEach(variant => {
+      const v = variant.toLowerCase();
+      let pos = clean.indexOf(v);
+      while(pos !== -1) {
+        // Look backwards before the matched item name for quantity
+        const prefix = clean.slice(0, pos).trim().split(/[\s,]+/);
+        let qty = 1;
+        if(prefix.length > 0) {
+          const lastWord = prefix[prefix.length - 1];
+          if (/^\d+$/.test(lastWord)) {
+            qty = parseInt(lastWord, 10);
+          } else if (WORD_NUMS[lastWord] != null) {
+            qty = WORD_NUMS[lastWord];
+          }
+        }
+        // Avoid duplicate counting
+        if(!found.some(f => f.canonical === canonical)) {
+          found.push({ canonical, qty });
+        }
+        pos = clean.indexOf(v, pos + v.length);
+      }
+    });
+  });
+
+  return found;
+}
+
+if(SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.lang = "ta-IN"; // Supports Tamil + mixed English/Tanglish in Indian locale
+
+  recognition.onstart = () => {
+    isListening = true;
+    $("micBtn").classList.add("listening");
+    $("micLabel").textContent = "Listening...";
+    $("voiceStatus").innerHTML = `<span style="color:var(--acc)">Listening in தமிழ் / English... Speak now!</span>`;
+  };
+
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    const parsed = parseVoiceInput(transcript);
+
+    if(parsed.length === 0) {
+      $("voiceStatus").innerHTML = `<span class="voice-msg err">Heard: "${transcript}" — No matching clothes found. Try "2 shirt 1 pant"</span>`;
+      return;
+    }
+
+    let addedSummary = [];
+    parsed.forEach(({ canonical, qty }) => {
+      if(GROUPS.dress.includes(canonical)) {
+        S.dailyDressInput[canonical] = (S.dailyDressInput[canonical] || 0) + qty;
+        addedSummary.push(`${qty} ${canonical}`);
+      } else if(GROUPS["daily laundry"].includes(canonical)) {
+        S.dailyLaundryInput[canonical] = (S.dailyLaundryInput[canonical] || 0) + qty;
+        addedSummary.push(`${qty} ${canonical}`);
+      }
+    });
+
+    save();
+    render();
+    $("voiceStatus").innerHTML = `<span class="voice-msg">✓ Added: ${addedSummary.join(", ")} (Heard: "${transcript}")</span>`;
+  };
+
+  recognition.onerror = (e) => {
+    $("voiceStatus").innerHTML = `<span class="voice-msg err">Mic error: ${e.error}. Try tapping mic again.</span>`;
+    stopListening();
+  };
+
+  recognition.onend = () => {
+    stopListening();
+  };
+} else {
+  $("voiceStatus").textContent = "Speech recognition is not supported in this browser. Try Chrome or Safari.";
+  $("micBtn").disabled = true;
+  $("micBtn").style.opacity = "0.5";
+}
+
+function startListening() {
+  if(!recognition) return;
+  try {
+    recognition.start();
+  } catch(err) {
+    try { recognition.stop(); } catch(e){}
+  }
+}
+
+function stopListening() {
+  isListening = false;
+  $("micBtn").classList.remove("listening");
+  $("micLabel").textContent = "Speak";
+}
+
+$("micBtn").onclick = () => {
+  if(!recognition) return;
+  if(isListening) {
+    recognition.stop();
+    stopListening();
+  } else {
+    startListening();
+  }
+};
 </script>
 </body>
 </html>
