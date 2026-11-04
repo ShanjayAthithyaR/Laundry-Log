@@ -100,10 +100,15 @@ details.tot summary{cursor:pointer;color:var(--mute);font-size:12px}
 <div class="voice-bar">
   <div class="voice-info">
     <div class="voice-title">
-      <span>🎤 Voice Assistant</span>
+      <span>🎤 Voice Assistant (Vadivelu Style)</span>
       <span class="badge-hw" style="background:#f1f5f9;color:var(--mute)">Eng & தமிழ்</span>
     </div>
-    <div class="voice-hint" id="voiceStatus">Tap mic and say "1 shirt 1 pant" or "ஒரு சட்டை ரெண்டு பேண்ட்"</div>
+    <div class="voice-hint" id="voiceStatus">Say: "1 sattai", "oru set", or "laundry la potru"</div>
+    <!-- Quick Command fallback for Firefox/Brave shields -->
+    <div id="fallbackInputBar" style="display:none;margin-top:6px;align-items:center;gap:6px">
+      <input type="text" id="voiceCmdInput" placeholder='Type command e.g. "1 sattai" or "laundry la potru"' style="padding:4px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);flex:1">
+      <button id="sendVoiceCmd" class="btn-action primary" type="button">Go</button>
+    </div>
   </div>
   <button id="micBtn" class="mic-btn" type="button">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
@@ -785,10 +790,35 @@ buildTotals();
 buildCfg();
 render();
 
-// ==================== BILINGUAL VOICE ASSISTANT (ENG + TAMIL) ====================
+// ==================== BILINGUAL VOICE ASSISTANT (ENG + TAMIL + VADIVELU TTS) ====================
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 let isListening = false;
+
+// Tamil Tamil voice synthesis (Vadivelu tone emulator)
+function speakVadivelu(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel(); // Stop any pending speech
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voices = window.speechSynthesis.getVoices();
+  
+  // Look for Tamil voice if present, else fallback
+  const taVoice = voices.find(v => v.lang.startsWith("ta")) || voices.find(v => v.lang.includes("IN")) || voices[0];
+  if(taVoice) utterance.voice = taVoice;
+
+  // Vadivelu-esque energetic speech characteristics
+  utterance.pitch = 1.35; // Expressive energetic pitch
+  utterance.rate = 1.05;  // Punchy comic timing
+  utterance.lang = "ta-IN";
+
+  window.speechSynthesis.speak(utterance);
+}
+
+// Ensure voices are loaded for Chrome/Brave/Firefox
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
 
 // Tamil & English quantity mapping
 const WORD_NUMS = {
@@ -802,107 +832,254 @@ const WORD_NUMS = {
 
 // Item dictionaries across English, Tamil script & Tanglish transliterations
 const ITEM_SYNONYMS = {
-  "shirt": ["shirt", "shirts", "சட்டை", "சட்டைங்க", "chattai", "shart"],
+  "set": ["oru set", "rendu set", "set", "sets", "செட்", "combo"],
+  "shirt": ["shirt", "shirts", "சட்டை", "சட்டைங்க", "sattai", "chattai", "shart"],
   "pant": ["pant", "pants", "பேண்ட்", "கால்சட்டை", "kaalsattai"],
   "jeans": ["jeans", "jean", "ஜீன்ஸ்", "ஜீன்"],
   "tshirt": ["tshirt", "t-shirt", "t shirt", "டிசர்ட்", "டி-சர்ட்", "டி சர்ட்"],
   "bermuda": ["bermuda", "bermudas", "shorts", "ஷார்ட்ஸ்", "பர்முடா"],
-  "bedsheet": ["bedsheet", "bed sheet", "போர்வை", "படுக்கை விரிப்பு", "porvai"],
+  "bedsheet": ["bedsheet", "bed sheet", "bedsheets", "போர்வை", "படுக்கை விரிப்பு", "porvai"],
   "towel": ["towel", "towels", "துண்டு", "துவாலை", "thundu", "thuvalu"],
-  "pillow cover": ["pillow cover", "pillowcase", "தலையணை உறை", "thalayanai urai", "pillow"],
+  "pillow cover": ["pillow cover", "pillow covers", "pillowcase", "தலையணை உறை", "thalayanai urai", "pillow"],
   "baniyan": ["baniyan", "banyan", "vest", "பனியன்", "வேஸ்ட்"],
   "underwear": ["underwear", "underwears", "ஜட்டி", "அண்டர்வேர்", "jatti", "briefs"],
-  "socks": ["socks", "sock", "கால் உறை", "சாக்ஸ்"],
-  "handkerchief": ["handkerchief", "hanky", "kercheif", "கைக்குட்டை", "கர்சீப்", "kutti thundu"]
+  "socks": ["socks", "sock", "கால் உறை", "கால் உறைங்க", "சாக்ஸ்"],
+  "handkerchief": ["handkerchief", "hanky", "kercheif", "kerchief", "கைக்குட்டை", "கர்சீப்", "kutti thundu"]
 };
 
-function parseVoiceInput(text) {
-  const clean = text.toLowerCase();
-  const found = [];
+// Item Tamil display names for Vadivelu voice response
+const ITEM_TAMIL_NAMES = {
+  shirt: "சட்டை",
+  pant: "பேண்ட்",
+  jeans: "ஜீன்ஸ்",
+  tshirt: "டிசர்ட்",
+  bermuda: "பர்முடா",
+  bedsheet: "போர்வை",
+  towel: "துண்டு",
+  "pillow cover": "தலையணை உறை",
+  baniyan: "பனியன்",
+  underwear: "ஜட்டி",
+  socks: "சாக்ஸ்",
+  handkerchief: "கர்சீப்"
+};
 
-  // Match items from longest phrase to single words
+// Check if user is asking to put basket items into laundry
+function isPutLaundryCommand(text) {
+  const t = text.toLowerCase().replace(/[,\.+]/g, " ").trim();
+  const patterns = [
+    "laundry la potru", "laundry potru", "laundryla potru", "laundry ku podu",
+    "laundry la podu", "laundryku podu", "லாண்ட்ரில போட்ரு", "லாண்ட்ரி போட்ரு",
+    "லாண்ட்ரிக்கு போடு", "லாண்ட்ரி போடு", "போட்ரு", "wash ku podu", "wash la potru"
+  ];
+  return patterns.some(p => t.includes(p));
+}
+
+// Executes moving all basket clothes into laundry
+function executeBasketToLaundry() {
+  const now = Date.now();
+  let countDress = 0, countDL = 0;
+
+  // Move dress
+  planGroup("dress").filter(p => !p.handwash && p.put > 0).forEach(p => {
+    S.records.push({ id: rid(), type: "dress", item: p.i, n: p.put, putAt: now, recvAt: null, method: "laundry" });
+    S.dirty[p.i] = p.keep;
+    countDress += p.put;
+  });
+
+  // Move daily laundry
+  planGroup("daily laundry").filter(p => !p.handwash && p.put > 0).forEach(p => {
+    S.records.push({ id: rid(), type: "daily laundry", item: p.i, n: p.put, putAt: now, recvAt: null, method: "laundry" });
+    S.dirty[p.i] = 0;
+    countDL += p.put;
+  });
+
+  if (countDress > 0 || countDL > 0) {
+    S.cfg.lastPutTime = now;
+    S.dirtyAt = now;
+    save();
+    render();
+    speakVadivelu("ஆஹான்! லாண்ட்ரி போட்டாச்சு!");
+    $("voiceStatus").innerHTML = `<span class="voice-msg">✓ ஆஹான்! ${countDress + countDL} துணிகளும் லாண்ட்ரி போட்டாச்சு!</span>`;
+  } else {
+    speakVadivelu("கூடைல துணியே இல்லையேப்பா, முதல்ல துணிய போடுங்க!");
+    $("voiceStatus").innerHTML = `<span class="voice-msg err">கூடை காலியா இருக்கு! No clothes in dirty basket.</span>`;
+  }
+}
+
+function parseVoiceInput(text) {
+  let clean = text.toLowerCase()
+    .replace(/[,\.+]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // 1. Check for "Laundry la potru" bulk transfer command
+  if (isPutLaundryCommand(clean)) {
+    return { type: "PUT_LAUNDRY" };
+  }
+
+  const found = [];
+  const matches = [];
+
   Object.entries(ITEM_SYNONYMS).forEach(([canonical, variants]) => {
-    variants.forEach(variant => {
+    const sortedVars = [...variants].sort((a,b) => b.length - a.length);
+
+    sortedVars.forEach(variant => {
       const v = variant.toLowerCase();
       let pos = clean.indexOf(v);
       while(pos !== -1) {
-        // Look backwards before the matched item name for quantity
-        const prefix = clean.slice(0, pos).trim().split(/[\s,]+/);
-        let qty = 1;
-        if(prefix.length > 0) {
-          const lastWord = prefix[prefix.length - 1];
-          if (/^\d+$/.test(lastWord)) {
-            qty = parseInt(lastWord, 10);
-          } else if (WORD_NUMS[lastWord] != null) {
-            qty = WORD_NUMS[lastWord];
+        const before = pos > 0 ? clean[pos - 1] : ' ';
+        const after = pos + v.length < clean.length ? clean[pos + v.length] : ' ';
+
+        if(/\s/.test(before) && /\s/.test(after)) {
+          const overlaps = matches.some(m => (pos >= m.start && pos < m.end) || (pos + v.length > m.start && pos + v.length <= m.end));
+          if(!overlaps) {
+            matches.push({
+              canonical,
+              variant: v,
+              start: pos,
+              end: pos + v.length
+            });
           }
-        }
-        // Avoid duplicate counting
-        if(!found.some(f => f.canonical === canonical)) {
-          found.push({ canonical, qty });
         }
         pos = clean.indexOf(v, pos + v.length);
       }
     });
   });
 
-  return found;
-}
+  matches.sort((a,b) => a.start - b.start);
 
-if(SpeechRecognition) {
-  recognition = new SpeechRecognition();
-  recognition.continuous = false;
-  recognition.interimResults = false;
-  recognition.lang = "ta-IN"; // Supports Tamil + mixed English/Tanglish in Indian locale
+  let lastEnd = 0;
+  matches.forEach((m) => {
+    const between = clean.slice(lastEnd, m.start).trim().split(/\s+/).filter(Boolean);
+    let qty = 1;
 
-  recognition.onstart = () => {
-    isListening = true;
-    $("micBtn").classList.add("listening");
-    $("micLabel").textContent = "Listening...";
-    $("voiceStatus").innerHTML = `<span style="color:var(--acc)">Listening in தமிழ் / English... Speak now!</span>`;
-  };
-
-  recognition.onresult = (e) => {
-    const transcript = e.results[0][0].transcript;
-    const parsed = parseVoiceInput(transcript);
-
-    if(parsed.length === 0) {
-      $("voiceStatus").innerHTML = `<span class="voice-msg err">Heard: "${transcript}" — No matching clothes found. Try "2 shirt 1 pant"</span>`;
-      return;
+    if(m.variant === "oru set") {
+      qty = 1;
+    } else if(m.variant === "rendu set") {
+      qty = 2;
+    } else if(between.length > 0) {
+      const token = between[between.length - 1];
+      if(/^\d+$/.test(token)) {
+        qty = parseInt(token, 10);
+      } else if(WORD_NUMS[token] != null) {
+        qty = WORD_NUMS[token];
+      }
     }
 
-    let addedSummary = [];
-    parsed.forEach(({ canonical, qty }) => {
-      if(GROUPS.dress.includes(canonical)) {
-        S.dailyDressInput[canonical] = (S.dailyDressInput[canonical] || 0) + qty;
-        addedSummary.push(`${qty} ${canonical}`);
-      } else if(GROUPS["daily laundry"].includes(canonical)) {
-        S.dailyLaundryInput[canonical] = (S.dailyLaundryInput[canonical] || 0) + qty;
-        addedSummary.push(`${qty} ${canonical}`);
+    if(m.canonical === "set") {
+      found.push({ canonical: "baniyan", qty: 1 * qty });
+      found.push({ canonical: "underwear", qty: 1 * qty });
+      found.push({ canonical: "handkerchief", qty: 1 * qty });
+    } else {
+      const existing = found.find(f => f.canonical === m.canonical);
+      if(existing) {
+        existing.qty += qty;
+      } else {
+        found.push({ canonical: m.canonical, qty });
       }
-    });
+    }
 
-    save();
-    render();
-    $("voiceStatus").innerHTML = `<span class="voice-msg">✓ Added: ${addedSummary.join(", ")} (Heard: "${transcript}")</span>`;
-  };
+    lastEnd = m.end;
+  });
 
-  recognition.onerror = (e) => {
-    $("voiceStatus").innerHTML = `<span class="voice-msg err">Mic error: ${e.error}. Try tapping mic again.</span>`;
-    stopListening();
-  };
+  return { type: "ADD_ITEMS", items: found };
+}
 
-  recognition.onend = () => {
-    stopListening();
-  };
-} else {
-  $("voiceStatus").textContent = "Speech recognition is not supported in this browser. Try Chrome or Safari.";
-  $("micBtn").disabled = true;
-  $("micBtn").style.opacity = "0.5";
+function handleCommandString(transcript) {
+  const res = parseVoiceInput(transcript);
+
+  if (res.type === "PUT_LAUNDRY") {
+    executeBasketToLaundry();
+    return;
+  }
+
+  const parsed = res.items || [];
+  if(parsed.length === 0) {
+    speakVadivelu("என்னப்பா சொல்றீங்க, ஒன்னும் புரியலயே!");
+    $("voiceStatus").innerHTML = `<span class="voice-msg err">Heard: "${transcript}" — புரியவில்லை. Try: "1 sattai", "oru set", or "laundry la potru"</span>`;
+    return;
+  }
+
+  let spokenList = [];
+  let addedSummary = [];
+
+  parsed.forEach(({ canonical, qty }) => {
+    if(GROUPS.dress.includes(canonical)) {
+      S.dailyDressInput[canonical] = (S.dailyDressInput[canonical] || 0) + qty;
+      addedSummary.push(`${qty} ${canonical}`);
+      spokenList.push(`${qty} ${ITEM_TAMIL_NAMES[canonical] || canonical}`);
+    } else if(GROUPS["daily laundry"].includes(canonical)) {
+      S.dailyLaundryInput[canonical] = (S.dailyLaundryInput[canonical] || 0) + qty;
+      addedSummary.push(`${qty} ${canonical}`);
+      spokenList.push(`${qty} ${ITEM_TAMIL_NAMES[canonical] || canonical}`);
+    }
+  });
+
+  save();
+  render();
+
+  // Vadivelu voice response e.g. "1 சட்டை லாண்ட்ரிக்கு போட்டாச்சு!"
+  const voiceReply = `${spokenList.join(" மற்றும் ")} லாண்ட்ரிக்கு போட்டாச்சு!`;
+  speakVadivelu(voiceReply);
+  $("voiceStatus").innerHTML = `<span class="voice-msg">✓ ${voiceReply} (Heard: "${transcript}")</span>`;
+}
+
+// Browser support detection for Firefox & Brave
+function initVoiceRecognition() {
+  if (SpeechRecognition) {
+    try {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = "ta-IN";
+
+      recognition.onstart = () => {
+        isListening = true;
+        $("micBtn").classList.add("listening");
+        $("micLabel").textContent = "Listening...";
+        $("voiceStatus").innerHTML = `<span style="color:var(--acc)">Listening... Speak (தமிழ் / English)!</span>`;
+      };
+
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        handleCommandString(transcript);
+      };
+
+      recognition.onerror = (e) => {
+        // If Brave shields or Firefox blocks speech recognition, reveal quick command input
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+          $("fallbackInputBar").style.display = "flex";
+          $("voiceStatus").innerHTML = `<span class="voice-msg err">Brave / Browser Shield blocked mic. Type below or enable Google Speech in brave://settings.</span>`;
+        } else {
+          $("voiceStatus").innerHTML = `<span class="voice-msg err">Mic error (${e.error}). Tap mic to retry or type below.</span>`;
+          $("fallbackInputBar").style.display = "flex";
+        }
+        stopListening();
+      };
+
+      recognition.onend = () => {
+        stopListening();
+      };
+    } catch(err) {
+      enableFallbackInput();
+    }
+  } else {
+    // Firefox without Web Speech API support
+    enableFallbackInput("Firefox doesn't have native SpeechRecognition enabled. Use the quick command bar below!");
+  }
+}
+
+function enableFallbackInput(msg) {
+  $("fallbackInputBar").style.display = "flex";
+  $("micBtn").style.opacity = "0.7";
+  if(msg) $("voiceStatus").textContent = msg;
 }
 
 function startListening() {
-  if(!recognition) return;
+  if(!recognition) {
+    $("fallbackInputBar").style.display = "flex";
+    return;
+  }
   try {
     recognition.start();
   } catch(err) {
@@ -917,7 +1094,11 @@ function stopListening() {
 }
 
 $("micBtn").onclick = () => {
-  if(!recognition) return;
+  if(!recognition) {
+    $("fallbackInputBar").style.display = "flex";
+    $("voiceCmdInput").focus();
+    return;
+  }
   if(isListening) {
     recognition.stop();
     stopListening();
@@ -925,6 +1106,23 @@ $("micBtn").onclick = () => {
     startListening();
   }
 };
+
+// Fallback command bar (Works on Firefox, Brave, and desktop without mic)
+$("sendVoiceCmd").onclick = () => {
+  const val = $("voiceCmdInput").value.trim();
+  if(val) {
+    handleCommandString(val);
+    $("voiceCmdInput").value = "";
+  }
+};
+
+$("voiceCmdInput").onkeydown = (e) => {
+  if (e.key === "Enter") {
+    $("sendVoiceCmd").click();
+  }
+};
+
+initVoiceRecognition();
 </script>
 </body>
 </html>
